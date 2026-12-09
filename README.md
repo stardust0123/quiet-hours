@@ -53,7 +53,7 @@ Pick a month and see what you finished: the month, your top-rated item with its 
 
 ## Project documentation
 
-The planning documents are in `docs/quiet-hours/`:
+The app itself is `index.html` in the repo root. The planning documents are in `docs/quiet-hours/`:
 
 | Document | What it covers |
 |---|---|
@@ -78,7 +78,7 @@ Then, in the Supabase project settings, turn off public sign-up. Accounts are cr
 
 ## Status
 
-Live demo available. Source code and the account-backed version are still being moved into this repository. The planning set is v0.1 (9 Dec 2026), with build work in Sprint 1 (14 to 25 Dec 2026).
+The app is in `index.html` and is live at the link above. It is connected to Supabase. The planning set is v0.1 (9 Dec 2026), with build work in Sprint 1 (14 to 25 Dec 2026).
 
 ## Open decisions
 
