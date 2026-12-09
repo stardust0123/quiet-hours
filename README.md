@@ -4,7 +4,7 @@
 
 Quiet Hours is a personal reading, watching and journalling room. You line up the books you read and films you watch on shelves, keep a dated journal, play background sounds and music, and get a monthly picture of what you finished. It is built to feel calm: a window, a desk with a lamp, and a plant that grows as you keep the habit.
 
-> **Access:** accounts are invite-only. If you want to try the app and don't have an account, contact the owner, or look at the screenshots below to see what it does.
+> **Access:** accounts are invite-only. If you want to try the app and don't have an account, contact Vy (thvytr0123@gmail.com).
 
 ## What you can see in the app
 
