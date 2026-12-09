@@ -48,7 +48,7 @@ Pick a month and see what you finished: the month, your top-rated item with its 
 ## Try it
 
 1. Open https://deft-vacherin-31e9a9.netlify.app/.
-2. If you're asked to sign in, use your invitation. If you don't have one, ask the owner or look at the screenshots above.
+2. If you're asked to sign in, use your invitation. If you don't have one, contact Vy (thvytr0123@gmail).
 3. Click the **+** button to add a book or film, then drag around the room to see the desk and window.
 
 ## Project documentation
