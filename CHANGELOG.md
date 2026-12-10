@@ -1,0 +1,14 @@
+# Changelog
+
+## v1.2 (10 Dec 2026)
+- Focus time tracker: the timer's running time is counted per day. Profile > Focus time shows this week's total, today, daily average, last week, and a Monday to Sunday bar chart. Hovering the timer shows the week's total.
+- Pomodoro length can now be set up to 120 minutes (was 60).
+- Version shown in Settings.
+- Database: run `docs/quiet-hours/quiet-hours-supabase-focus.sql` (adds the focus_days table and raises the pomodoro limit to 120).
+- A settings save that fails no longer blocks saving books, journal and music.
+
+## v1.1
+- Playlists, song names, pause and continue.
+
+## v1.0
+- Accounts (invitation only), encryption of notes and journal, monthly report with shelves.
