@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="app-version" content="1.2.1">
 <title>Quiet Hours</title>
 <meta name="claude:search" content="Quiet Hours is a personal media journal shaped like a bookshelf and a cassette shelf. Track books and films you are reading, watching, or have finished, rate and note them, play YouTube music from a desk, use a pomodoro timer, and export a monthly report. Minimal, 3D, with a lamp that dims the room.">
 <style>
@@ -216,6 +217,7 @@ body.dark .glass{filter:brightness(.85)}
 .tadj:active{transform:translateY(2px);box-shadow:none}
 .timer-tag{font-size:8px;letter-spacing:.2em;color:var(--mute)}
 .timer .pomo-lcd{font-size:17px;padding:4px 7px;border-radius:6px;margin:0;color:#ffc56b}
+.timer .pomo-lcd.long{font-size:14px;padding:5px 6px}
 .tomato svg{width:44px;height:44px;display:block}
 .pomo-lcd{margin-top:4px;background:#1e1b17;color:#ffc56b;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;padding:4px 7px;border-radius:4px;white-space:nowrap}
 .openbook{left:104px;bottom:70px;width:96px;height:64px;transform:perspective(420px) rotateX(38deg);transform-origin:50% 100%;transform-style:preserve-3d}
@@ -393,6 +395,8 @@ tbody tr:hover{background:#faf8f3}
   <div class="panel-in">
     <div class="panel-head"><h2>Library</h2><button class="icon-btn" id="libClose" aria-label="Close">✕</button></div>
     <div class="stats" id="libStats"></div>
+    <h3 style="margin:22px 0 10px">Focus time</h3>
+    <div id="focusBox" style="margin-bottom:30px"></div>
     <div class="tools">
       <input id="libSearch" placeholder="Search title or creator">
       <div class="seg" id="libType"><button data-v="all" class="on">All</button><button data-v="book">Books</button><button data-v="film">Films</button></div>
@@ -719,21 +723,26 @@ function lightLoop() {
 // ---------- pomodoro ----------
 const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 function pomoLeft() { return pomo.endAt ? Math.max(0, Math.ceil((pomo.endAt - Date.now()) / 1000)) : pomo.left; }
-function pomoRender() { $('#pomoTime').textContent = fmtTime(pomoLeft()); }
+function pomoRender() {
+  const t = fmtTime(pomoLeft()), el = $('#pomoTime');
+  el.textContent = t; el.classList.toggle('long', t.length > 5);
+  $('#pomo').title = 'Pomodoro: click to start or pause, double-click to reset. Focused this week: ' + fmtDur(weekSeconds(0)) + ', this month: ' + fmtDur(monthSeconds(0));
+}
 function pomoTick() {
   if (!pomo.endAt) return;
-  if (pomoLeft() <= 0) { pomo.endAt = null; pomo.left = pomoLen * 60; pomoDone(); return; }
+  pomoCredit();
+  if (pomoLeft() <= 0) { pomo.endAt = null; pomoLast = 0; pomo.left = pomoLen * 60; pomoDone(); scheduleSync(); return; }
   pomoRender();
 }
 function pomoToggle() {
-  if (pomo.endAt) { pomo.left = pomoLeft(); pomo.endAt = null; }
-  else { if (pomo.left <= 0) pomo.left = pomoLen * 60; pomo.endAt = Date.now() + pomo.left * 1000; }
+  if (pomo.endAt) { pomoCredit(); pomo.left = pomoLeft(); pomo.endAt = null; pomoLast = 0; scheduleSync(); }
+  else { if (pomo.left <= 0) pomo.left = pomoLen * 60; pomo.endAt = Date.now() + pomo.left * 1000; pomoLast = Date.now(); }
   pomoRender();
 }
-function pomoReset() { pomo.endAt = null; pomo.left = pomoLen * 60; pomoRender(); }
+function pomoReset() { pomoCredit(); pomo.endAt = null; pomoLast = 0; pomo.left = pomoLen * 60; pomoRender(); scheduleSync(); }
 function pomoAdj(d) {
   if (pomo.endAt) return;
-  pomoLen = Math.max(5, Math.min(60, pomoLen + d));
+  pomoLen = Math.max(5, Math.min(120, pomoLen + d));
   pomo.left = pomoLen * 60;
   try { localStorage.setItem('quiet-hours:pomo', pomoLen); } catch (e) {}
   pomoRender();
@@ -756,6 +765,55 @@ function toggleFocus(on) { document.body.classList.toggle('focus', on); fitDesk(
 $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body.classList.contains('focus')); };
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
+// ---------- focus time: how long the timer has been running, kept per day ----------
+const APP_VERSION = '1.2.1';
+let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
+const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function focusAdd(sec) {
+  if (!(sec > 0)) return;
+  const k = todayISO();
+  focus[k] = (focus[k] || 0) + sec;
+  if (!focusT) focusT = setTimeout(() => { focusT = null; scheduleSync(); }, 30000);
+}
+// adds the time since the last check; a long gap (computer asleep) is not counted
+function pomoCredit() {
+  if (!pomo.endAt) { pomoLast = 0; return; }
+  const now = Math.min(Date.now(), pomo.endAt);
+  if (pomoLast) { const gap = now - pomoLast; if (gap > 0 && gap < 120000) focusAdd(gap / 1000); }
+  pomoLast = now;
+}
+function weekDays(off) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + (off || 0) * 7);
+  return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return isoOf(x); });
+}
+const weekSeconds = off => weekDays(off).reduce((a, k) => a + (focus[k] || 0), 0);
+function fmtDur(sec) {
+  const m = Math.round(sec / 60);
+  return Math.floor(m / 60) + ' H ' + (m % 60) + ' M';
+}
+function monthSeconds(off) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + (off || 0));
+  const pre = isoOf(d).slice(0, 7);
+  return Object.keys(focus).reduce((a, k) => a + (k.slice(0, 7) === pre ? focus[k] || 0 : 0), 0);
+}
+function paintFocus() {
+  const box = $('#focusBox'); if (!box) return;
+  const days = weekDays(0), today = todayISO();
+  const total = days.reduce((a, k) => a + (focus[k] || 0), 0);
+  const passed = days.filter(k => k <= today).length || 1;
+  const kpi = (v, l) => `<div class="stat"><b>${fmtDur(v)}</b><span>${l}</span></div>`;
+  box.innerHTML = `<div class="stats">
+      ${kpi(focus[today] || 0, 'today')}
+      ${kpi(total, 'this week')}
+      ${kpi(monthSeconds(0), 'this month')}
+      ${kpi(total / passed, 'daily average (week)')}
+      ${kpi(weekSeconds(-1), 'last week')}
+      ${kpi(monthSeconds(-1), 'last month')}
+    </div>
+    ${focusOk ? '' : '<p class="muted">Focus time cannot be saved yet. Run quiet-hours-supabase-focus.sql in Supabase, then reload.</p>'}`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) scheduleSync(); });
 $('#pomo').onkeydown = e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pomoToggle(); } };
 
 // ---------- music ----------
@@ -970,6 +1028,7 @@ function openMusic(tab) {
 // ---------- library ----------
 function renderLibraryIfOpen() { if (!$('#library').hidden) renderLibrary(); }
 function renderLibrary() {
+  paintFocus();
   const done = items.filter(i => i.status === 'done');
   const month = todayISO().slice(0, 7);
   const monthCount = done.filter(i => (i.date || '').startsWith(month)).length;
@@ -1203,6 +1262,7 @@ function openSettings() {
       <button class="btn" id="sExport">Export backup (JSON)</button>
       <button class="btn" id="sImport">Import backup (JSON)</button>
       <span class="sp"></span>
+      <span class="muted" style="font-size:12px">Quiet Hours v${APP_VERSION}</span>
       <button class="btn" data-close>Done</button>
     </div>`);
   sh.onclick = e => {
@@ -1212,7 +1272,7 @@ function openSettings() {
     if (e.target.closest('#sEncOff')) { openEncOff(); return; }
     if (e.target.closest('#sEnc')) { openEncSetup(); return; }
     if (e.target.closest('#sImport')) { importBackup(); return; }
-    if (e.target.closest('#sExport')) saveBlob(new Blob([JSON.stringify({ items, settings, music, journal, playlists }, null, 2)], { type: 'application/json' }), 'quiet-hours-backup.json');
+    if (e.target.closest('#sExport')) saveBlob(new Blob([JSON.stringify({ items, settings, music, journal, playlists, focus }, null, 2)], { type: 'application/json' }), 'quiet-hours-backup.json');
   };
 }
 
@@ -1925,7 +1985,7 @@ function prefsRow() {
 }
 
 // saving: only what changed is sent
-const synced = { items: new Map(), music: new Map(), journal: new Map(), playlists: new Map(), prefs: '' };
+const synced = { items: new Map(), music: new Map(), journal: new Map(), playlists: new Map(), focus: new Map(), prefs: '' };
 let playlists = [], playlistsOk = true;
 let syncTimer = null, syncing = false, syncAgain = false;
 function scheduleSync() {
@@ -1946,11 +2006,19 @@ async function syncTable(table, rows, map, encRow) {
   gone.forEach(id => map.delete(id));
 }
 async function syncPrefs() {
-  if (!sess || !loaded) return;
+  if (!sess || !loaded || Date.now() < prefsFailUntil) return;
   const row = prefsRow(), j = JSON.stringify(row);
   if (j === synced.prefs) return;
   await sbFetch('/rest/v1/profiles?user_id=eq.' + sess.user.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: row });
   synced.prefs = j;
+}
+async function syncFocusDays() {
+  if (!focusOk || !sess) return;
+  const rows = Object.keys(focus).map(d => ({ user_id: sess.user.id, day: d, seconds: Math.round(focus[d]) }));
+  const changed = rows.filter(r => synced.focus.get(r.day) !== r.seconds);
+  if (!changed.length) return;
+  await sbFetch('/rest/v1/focus_days?on_conflict=user_id,day', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: changed });
+  changed.forEach(r => synced.focus.set(r.day, r.seconds));
 }
 async function syncRemote(strict) {
   if (!sess || !loaded) return;
@@ -1962,7 +2030,8 @@ async function syncRemote(strict) {
     await syncTable('music_links', music.map(toRowMusic), synced.music);
     if (playlistsOk) await syncTable('playlists', playlists.map(toRowPlaylist), synced.playlists);
     await syncTable('journal_entries', journal.map(toRowJournal), synced.journal, encJournal);
-    await syncPrefs();
+    try { await syncPrefs(); } catch (e) { if (e.status === 401) throw e; prefsFailUntil = Date.now() + 60000; }
+    await syncFocusDays();
     clearSyncToast();
   } catch (e) {
     if (strict) { syncing = false; throw e; }
@@ -1975,13 +2044,15 @@ async function syncRemote(strict) {
 
 async function loadRemote() {
   const uidv = sess.user.id;
-  playlistsOk = true;
-  let [it, mu, jo, pr, pl] = await Promise.all([
+  playlistsOk = true; focusOk = true;
+  const since = isoOf(new Date(Date.now() - 100 * 86400000));
+  let [it, mu, jo, pr, pl, fd] = await Promise.all([
     sbFetch('/rest/v1/items?select=*&order=item_date.desc,created_at.desc'),
     sbFetch('/rest/v1/music_links?select=*&order=created_at.desc'),
     sbFetch('/rest/v1/journal_entries?select=*&order=entry_date.desc,created_at.desc'),
     sbFetch('/rest/v1/profiles?select=*&user_id=eq.' + uidv),
-    sbFetch('/rest/v1/playlists?select=*&order=created_at.asc').catch(() => { playlistsOk = false; return []; })
+    sbFetch('/rest/v1/playlists?select=*&order=created_at.asc').catch(() => { playlistsOk = false; return []; }),
+    sbFetch('/rest/v1/focus_days?select=day,seconds&day=gte.' + since).catch(() => { focusOk = false; return []; })
   ]);
   if (!pr.length) {
     await sbFetch('/rest/v1/profiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { user_id: uidv, email: sess.user.email } });
@@ -2004,6 +2075,10 @@ async function loadRemote() {
   synced.items = new Map(items.map(x => { const r = toRowItem(x); return [r.id, JSON.stringify(r)]; }));
   synced.music = new Map(music.map(x => { const r = toRowMusic(x); return [r.id, JSON.stringify(r)]; }));
   synced.journal = new Map(journal.map(x => { const r = toRowJournal(x); return [r.id, JSON.stringify(r)]; }));
+  const keep = focusOk ? {} : focus; // if the table is missing, keep what was counted this session
+  focus = keep;
+  fd.forEach(r => { focus[r.day] = Math.max(focus[r.day] || 0, r.seconds); });
+  synced.focus = new Map(fd.map(r => [r.day, r.seconds]));
   playlists = pl.map(fromRowPlaylist);
   synced.playlists = new Map(playlists.map(x => { const r = toRowPlaylist(x); return [r.id, JSON.stringify(r)]; }));
   const p = pr[0];
@@ -2021,7 +2096,7 @@ async function loadRemote() {
 }
 function wipeData() {
   loaded = false; clearTimeout(syncTimer); cryptoKey = null; encOn = false;
-  items = []; music = []; journal = []; playlists = [];
+  items = []; music = []; journal = []; playlists = []; focus = {}; synced.focus = new Map();
   synced.items = new Map(); synced.music = new Map(); synced.journal = new Map(); synced.playlists = new Map(); synced.prefs = '';
   try { stopYT(); } catch (e) {}
   closeSheet(); $('#library').hidden = true;
@@ -2276,6 +2351,7 @@ function importBackup() {
         if (m.rid) ridMap[m.rid] = ex.rid;
       });
       music = music.slice(0, 300);
+      Object.entries(d.focus || {}).forEach(([k, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && +v > 0) focus[k] = Math.max(focus[k] || 0, +v); });
       (d.playlists || []).forEach(pl => {
         if (!pl || !pl.name) return;
         playlists.push({ id: uid(), name: String(pl.name).slice(0, 80), songs: (pl.songs || []).map(r => ridMap[r]).filter(Boolean) });
