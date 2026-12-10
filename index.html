@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.2">
+<meta name="app-version" content="1.2.1">
 <title>Quiet Hours</title>
 <meta name="claude:search" content="Quiet Hours is a personal media journal shaped like a bookshelf and a cassette shelf. Track books and films you are reading, watching, or have finished, rate and note them, play YouTube music from a desk, use a pomodoro timer, and export a monthly report. Minimal, 3D, with a lamp that dims the room.">
 <style>
@@ -396,7 +396,7 @@ tbody tr:hover{background:#faf8f3}
     <div class="panel-head"><h2>Library</h2><button class="icon-btn" id="libClose" aria-label="Close">✕</button></div>
     <div class="stats" id="libStats"></div>
     <h3 style="margin:22px 0 10px">Focus time</h3>
-    <div id="focusBox"></div>
+    <div id="focusBox" style="margin-bottom:30px"></div>
     <div class="tools">
       <input id="libSearch" placeholder="Search title or creator">
       <div class="seg" id="libType"><button data-v="all" class="on">All</button><button data-v="book">Books</button><button data-v="film">Films</button></div>
@@ -726,7 +726,7 @@ function pomoLeft() { return pomo.endAt ? Math.max(0, Math.ceil((pomo.endAt - Da
 function pomoRender() {
   const t = fmtTime(pomoLeft()), el = $('#pomoTime');
   el.textContent = t; el.classList.toggle('long', t.length > 5);
-  $('#pomo').title = 'Pomodoro: click to start or pause, double-click to reset. Focused this week: ' + fmtDur(weekSeconds(0));
+  $('#pomo').title = 'Pomodoro: click to start or pause, double-click to reset. Focused this week: ' + fmtDur(weekSeconds(0)) + ', this month: ' + fmtDur(monthSeconds(0));
 }
 function pomoTick() {
   if (!pomo.endAt) return;
@@ -766,7 +766,7 @@ $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
 // ---------- focus time: how long the timer has been running, kept per day ----------
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.2.1';
 let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
 const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function focusAdd(sec) {
@@ -789,31 +789,28 @@ function weekDays(off) {
 }
 const weekSeconds = off => weekDays(off).reduce((a, k) => a + (focus[k] || 0), 0);
 function fmtDur(sec) {
-  const m = Math.round(sec / 60), h = Math.floor(m / 60);
-  return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm';
+  const m = Math.round(sec / 60);
+  return Math.floor(m / 60) + ' H ' + (m % 60) + ' M';
+}
+function monthSeconds(off) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + (off || 0));
+  const pre = isoOf(d).slice(0, 7);
+  return Object.keys(focus).reduce((a, k) => a + (k.slice(0, 7) === pre ? focus[k] || 0 : 0), 0);
 }
 function paintFocus() {
   const box = $('#focusBox'); if (!box) return;
-  const days = weekDays(0), names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], today = todayISO();
-  const vals = days.map(k => focus[k] || 0);
-  const total = vals.reduce((a, b) => a + b, 0);
+  const days = weekDays(0), today = todayISO();
+  const total = days.reduce((a, k) => a + (focus[k] || 0), 0);
   const passed = days.filter(k => k <= today).length || 1;
-  const maxV = Math.max(7200, ...vals);
-  const W = 560, H = 170, bw = 52, gap = 24, base = 130;
-  let bars = '';
-  days.forEach((k, i) => {
-    const x = 16 + i * (bw + gap), h = vals[i] ? Math.max(3, vals[i] / maxV * 100) : 0, y = base - h;
-    bars += `<rect x='${x}' y='${y.toFixed(1)}' width='${bw}' height='${h.toFixed(1)}' rx='4' fill='${k === today ? '#f26b1d' : '#1c1c1e'}'/>`;
-    bars += `<text x='${x + bw / 2}' y='${(y - 8).toFixed(1)}' text-anchor='middle' font-size='12' fill='#1c1c1e' font-family='Helvetica, Arial, sans-serif'>${vals[i] ? fmtDur(vals[i]) : ''}</text>`;
-    bars += `<text x='${x + bw / 2}' y='${base + 22}' text-anchor='middle' font-size='12' fill='${k > today ? '#c9c5bb' : '#8d8a83'}' font-family='Helvetica, Arial, sans-serif'>${names[i]}</text>`;
-  });
+  const kpi = (v, l) => `<div class="stat"><b>${fmtDur(v)}</b><span>${l}</span></div>`;
   box.innerHTML = `<div class="stats">
-      <div class="stat"><b>${fmtDur(total)}</b><span>focused this week</span></div>
-      <div class="stat"><b>${fmtDur(focus[today] || 0)}</b><span>today</span></div>
-      <div class="stat"><b>${fmtDur(total / passed)}</b><span>daily average</span></div>
-      <div class="stat"><b>${fmtDur(weekSeconds(-1))}</b><span>last week</span></div>
+      ${kpi(focus[today] || 0, 'today')}
+      ${kpi(total, 'this week')}
+      ${kpi(monthSeconds(0), 'this month')}
+      ${kpi(total / passed, 'daily average (week)')}
+      ${kpi(weekSeconds(-1), 'last week')}
+      ${kpi(monthSeconds(-1), 'last month')}
     </div>
-    <div class="report-out" style="margin-top:0"><svg viewBox='0 0 ${W} ${H}'>${bars}<line x1='8' y1='${base}' x2='${W - 8}' y2='${base}' stroke='#d6d2c8'/></svg></div>
     ${focusOk ? '' : '<p class="muted">Focus time cannot be saved yet. Run quiet-hours-supabase-focus.sql in Supabase, then reload.</p>'}`;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) scheduleSync(); });

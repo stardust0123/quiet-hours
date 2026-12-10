@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.2.1
+- Focus time: removed the bar chart, times now show as "0 H 0 M", added this month and last month totals, more space above the search bar.
+
 ## v1.2 (10 Dec 2026)
 - Focus time tracker: the timer's running time is counted per day. Profile > Focus time shows this week's total, today, daily average, last week, and a Monday to Sunday bar chart. Hovering the timer shows the week's total.
 - Pomodoro length can now be set up to 120 minutes (was 60).
