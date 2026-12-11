@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.2
+- Add form title is "Add to shelf"; films show "Cassette colour".
+- Focus mode keeps the normal window and desk size and only centres them.
+- Clear message when the encryption SQL has not been run.
+
 ## v1.2.1
 - Focus time: removed the bar chart, times now show as "0 H 0 M", added this month and last month totals, more space above the search bar.
 
