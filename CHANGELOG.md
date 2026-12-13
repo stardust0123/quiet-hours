@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0
+- PDF reader: click the open book on the desk to open a full-screen reading room. Upload PDFs, read them as a flip book in 1 page or 2 page mode, resume where you stopped, keep several PDFs (kept on this device only).
+- New KPI in the Library: pages read (PDF reader). Reader books are not tracked on the shelf.
+
 ## v1.2.2
 - Add form title is "Add to shelf"; films show "Cassette colour".
 - Focus mode keeps the normal window and desk size and only centres them.
