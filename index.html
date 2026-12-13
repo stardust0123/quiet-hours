@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.1">
+<meta name="app-version" content="1.4.0">
 <title>Quiet Hours</title>
 <meta name="claude:search" content="Quiet Hours is a personal media journal shaped like a bookshelf and a cassette shelf. Track books and films you are reading, watching, or have finished, rate and note them, play YouTube music from a desk, use a pomodoro timer, and export a monthly report. Minimal, 3D, with a lamp that dims the room.">
 <style>
@@ -336,8 +336,14 @@ tbody tr:hover{background:#faf8f3}
 .openbook{cursor:pointer}
 .openbook:hover .pg{filter:brightness(1.06)}
 .openbook:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
-#reader{position:fixed;inset:0;z-index:25;background:radial-gradient(ellipse at 50% 30%,#3a342d,#1f1c18 70%);color:#eee8dc;display:flex;flex-direction:column;animation:fade .25s ease}
+#reader{position:fixed;inset:0;z-index:25;background:rgba(28,24,20,.5);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);color:#eee8dc;display:flex;flex-direction:column;animation:fade .25s ease}
 #reader[hidden]{display:none}
+#reader.side{right:var(--rdr,45%);background:rgba(28,24,20,.8);box-shadow:12px 0 40px -10px rgba(0,0,0,.55)}
+#reader.side .rd-top{flex-wrap:wrap;gap:8px;padding:12px 14px}
+#reader.side .rd-top .rd-title{order:5;flex-basis:100%}
+#reader.side #rdShelf{position:absolute;right:0;top:0;bottom:0;z-index:8;background:rgba(24,21,18,.97)}
+#reader.side .rd-nav{width:44px}
+#reader.side .rd-bottom span{min-width:110px}
 .rd-top{display:flex;align-items:center;gap:12px;padding:14px 20px;flex:none}
 .rd-top .rd-title{flex:1;min-width:0;text-align:center;font:400 17px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5efe3}
 .rd-btn{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#eee8dc;font-size:13px;white-space:nowrap}
@@ -445,6 +451,7 @@ tbody tr:hover{background:#faf8f3}
     <button class="rd-btn" id="rdClose">✕ Close</button>
     <div class="rd-title" id="rdTitle">Reading room</div>
     <div class="seg" id="rdMode"><button data-m="1">1 page</button><button data-m="2">2 pages</button></div>
+    <button class="rd-btn" id="rdLayout">Side by side</button>
     <button class="rd-btn" id="rdShelfBtn">My PDFs</button>
     <button class="rd-btn primary" id="rdUp">Upload PDF</button>
     <input type="file" id="rdFile" accept="application/pdf,.pdf" multiple hidden>
@@ -836,7 +843,7 @@ $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
 // ---------- focus time: how long the timer has been running, kept per day ----------
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
 const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function focusAdd(sec) {
@@ -2589,6 +2596,19 @@ function loadPdfJs() {
   return pdfLibP;
 }
 const rdOpen = () => !$('#reader').hidden;
+let rdLay = 'full';
+try { rdLay = localStorage.getItem('quiet-hours:rdlayout') === 'side' ? 'side' : 'full'; } catch (e) {}
+// full: the whole screen over a blurred room. side: only the shelf side, the desk and window stay visible beside it
+function rdPlace() {
+  const r = $('#reader'), can = window.innerWidth >= 1000, side = rdLay === 'side' && can;
+  r.classList.toggle('side', side);
+  if (side) {
+    const w = $('.window').getBoundingClientRect(), d = $('.desk').getBoundingClientRect();
+    r.style.setProperty('--rdr', Math.max(0, window.innerWidth - Math.min(w.left, d.left) + 14) + 'px');
+  }
+  $('#rdLayout').hidden = !can;
+  $('#rdLayout').textContent = side ? 'Full screen' : 'Side by side';
+}
 const rdSpreads = () => Math.floor(RD.n / 2) + 1;
 const rdSpreadOf = p => (p <= 1 ? 0 : Math.floor(p / 2));
 const rdFirstOf = s => (s === 0 ? 1 : 2 * s);
@@ -2806,7 +2826,7 @@ async function rdDelete(id, btn) {
   } catch (e) { toast('Could not delete that PDF.', 3000); }
 }
 async function openReader() {
-  $('#reader').hidden = false;
+  $('#reader').hidden = false; rdPlace();
   try { RD.mode = localStorage.getItem('quiet-hours:rdmode') || (window.innerWidth < 760 ? '1' : '2'); } catch (e) { RD.mode = '2'; }
   $('#rdShelf').hidden = true;
   $$('#rdMode button').forEach(x => x.classList.toggle('on', x.dataset.m === RD.mode));
@@ -2861,7 +2881,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Home') rdJump(1);
   else if (e.key === 'End') rdJump(RD.n);
 });
-window.addEventListener('resize', () => { if (rdOpen() && RD.doc && !RD.busy) rdRender(); });
+window.addEventListener('resize', () => { if (rdOpen()) { rdPlace(); if (RD.doc && !RD.busy) rdRender(); } });
+$('#rdLayout').onclick = () => {
+  rdLay = rdLay === 'side' ? 'full' : 'side'; try { localStorage.setItem('quiet-hours:rdlayout', rdLay); } catch (e) {}
+  rdPlace(); if (RD.doc && !RD.busy) rdRender();
+};
 ['dragover', 'dragenter'].forEach(t => $('#reader').addEventListener(t, e => { e.preventDefault(); $('#reader').classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(t => $('#reader').addEventListener(t, e => { e.preventDefault(); $('#reader').classList.remove('drag'); if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) rdAdd(e.dataTransfer.files); }));
 

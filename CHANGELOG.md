@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.4.0
+- Reader: full screen is now a blurred glass over the room (rain and window still visible). New "Side by side" layout covers only the shelf side so the window and desk stay beside the book. Choice is remembered.
+
 ## v1.3.1
 - Monthly report PNG: the month circle stays round (the image was stretched to a fixed size).
 
