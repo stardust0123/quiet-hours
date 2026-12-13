@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.0">
+<meta name="app-version" content="1.3.1">
 <title>Quiet Hours</title>
 <meta name="claude:search" content="Quiet Hours is a personal media journal shaped like a bookshelf and a cassette shelf. Track books and films you are reading, watching, or have finished, rate and note them, play YouTube music from a desk, use a pomodoro timer, and export a monthly report. Minimal, 3D, with a lamp that dims the room.">
 <style>
@@ -836,7 +836,7 @@ $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
 // ---------- focus time: how long the timer has been running, kept per day ----------
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
 const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function focusAdd(sec) {
@@ -1300,7 +1300,9 @@ function reportPNG(cb) {
   const svg = buildReport($('#repMonth').value || todayISO().slice(0, 7));
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement('canvas'); c.width = 2160; c.height = 1800;
+    // keep the picture's own proportions (double size), so the month circle stays round
+    const sw = +(svg.match(/<svg[^>]*\swidth='(\d+)/) || [])[1] || 1080, sh = +(svg.match(/<svg[^>]*\sheight='(\d+)/) || [])[1] || 730;
+    const c = document.createElement('canvas'); c.width = sw * 2; c.height = sh * 2;
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     c.toBlob(b => cb(b, svg), 'image/png');
   };
