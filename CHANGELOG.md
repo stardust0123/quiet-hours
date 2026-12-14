@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.4.0
+- Reader: full screen is now a blurred glass over the room (rain and window still visible). New "Side by side" layout covers only the shelf side so the window and desk stay beside the book. Choice is remembered.
+
+## v1.3.1
+- Monthly report PNG: the month circle stays round (the image was stretched to a fixed size).
+
+## v1.3.0
+- PDF reader: click the open book on the desk to open a full-screen reading room. Upload PDFs, read them as a flip book in 1 page or 2 page mode, resume where you stopped, keep several PDFs (kept on this device only).
+- New KPI in the Library: pages read (PDF reader). Reader books are not tracked on the shelf.
+
+## v1.2.2
+- Add form title is "Add to shelf"; films show "Cassette colour".
+- Focus mode keeps the normal window and desk size and only centres them.
+- Clear message when the encryption SQL has not been run.
+
 ## v1.2.1
 - Focus time: removed the bar chart, times now show as "0 H 0 M", added this month and last month totals, more space above the search bar.
 

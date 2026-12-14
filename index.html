@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.2.1">
+<meta name="app-version" content="1.4.0">
 <title>Quiet Hours</title>
 <meta name="claude:search" content="Quiet Hours is a personal media journal shaped like a bookshelf and a cassette shelf. Track books and films you are reading, watching, or have finished, rate and note them, play YouTube music from a desk, use a pomodoro timer, and export a monthly report. Minimal, 3D, with a lamp that dims the room.">
 <style>
@@ -332,6 +332,61 @@ tbody tr:hover{background:#faf8f3}
 .report-out{margin-top:16px;background:#fff;border-radius:14px;padding:12px;overflow:auto}
 .report-out svg{width:100%;height:auto;display:block}
 #repMsg{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+/* PDF reader console */
+.openbook{cursor:pointer}
+.openbook:hover .pg{filter:brightness(1.06)}
+.openbook:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+#reader{position:fixed;inset:0;z-index:25;background:rgba(28,24,20,.5);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);color:#eee8dc;display:flex;flex-direction:column;animation:fade .25s ease}
+#reader[hidden]{display:none}
+#reader.side{right:var(--rdr,45%);background:rgba(28,24,20,.8);box-shadow:12px 0 40px -10px rgba(0,0,0,.55)}
+#reader.side .rd-top{flex-wrap:wrap;gap:8px;padding:12px 14px}
+#reader.side .rd-top .rd-title{order:5;flex-basis:100%}
+#reader.side #rdShelf{position:absolute;right:0;top:0;bottom:0;z-index:8;background:rgba(24,21,18,.97)}
+#reader.side .rd-nav{width:44px}
+#reader.side .rd-bottom span{min-width:110px}
+.rd-top{display:flex;align-items:center;gap:12px;padding:14px 20px;flex:none}
+.rd-top .rd-title{flex:1;min-width:0;text-align:center;font:400 17px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5efe3}
+.rd-btn{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#eee8dc;font-size:13px;white-space:nowrap}
+.rd-btn:hover{background:rgba(255,255,255,.18)}
+.rd-btn.primary{background:#f3ecdc;color:#1c1c1e}
+.rd-btn.danger{color:#ffb4a8}
+#reader .seg{background:rgba(255,255,255,.1)}
+#reader .seg button{color:#bdb6a8}
+#reader .seg button.on{background:#f3ecdc;color:#1c1c1e}
+.rd-main{flex:1;min-height:0;display:flex;position:relative}
+#rdStage{flex:1;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden}
+#rdBook{position:relative;perspective:2400px}
+.rd-slot{position:absolute;top:0;overflow:hidden;background:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}
+.rd-slot.empty{background:transparent;box-shadow:none}
+.rd-slot img,.rd-face img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;user-select:none;-webkit-user-drag:none}
+.rd-slot.ph::before{content:"…";position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:28px}
+.rd-slot.l::after,.rd-face.b::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,0) 9%)}
+.rd-slot.r::after,.rd-face.f::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 9%)}
+.rd-leaf{position:absolute;top:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,.05,.25,1),opacity .8s ease;z-index:5}
+.rd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.25)}
+.rd-face.b{transform:rotateY(180deg)}
+.rd-nav{position:absolute;top:0;bottom:0;width:64px;display:grid;place-items:center;color:#cfc8ba;font-size:30px;opacity:.55;z-index:6}
+.rd-nav:hover{opacity:1}
+.rd-nav[disabled]{opacity:.12;pointer-events:none}
+.rd-nav.p{left:0}.rd-nav.n{right:0}
+.rd-bottom{flex:none;display:flex;align-items:center;gap:14px;padding:12px 24px 18px;justify-content:center}
+.rd-bottom input[type=range]{width:min(520px,52vw);padding:0;border:0;background:none;accent-color:#f3ecdc}
+.rd-bottom span{font-size:13px;color:#cfc8ba;min-width:150px;text-align:center}
+#rdShelf{width:320px;flex:none;background:rgba(0,0,0,.28);overflow:auto;padding:16px;border-left:1px solid rgba(255,255,255,.08)}
+#rdShelf h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a9a294;margin:6px 0 10px;font-weight:500}
+.rd-card{display:flex;gap:12px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px;margin-bottom:10px}
+.rd-card.now{background:rgba(255,236,190,.14);box-shadow:inset 0 0 0 1px rgba(255,236,190,.35)}
+.rd-card .th{flex:none;width:46px;height:62px;border-radius:3px;background:#fff center/cover no-repeat;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.rd-card .tx{flex:1;min-width:0}
+.rd-card b{display:block;font-weight:500;font-size:13px;word-break:break-word;color:#f5efe3}
+.rd-card small{color:#a9a294;font-size:12px}
+.rd-card .ac{display:flex;gap:6px;margin-top:8px}
+.rd-card .ac .rd-btn{padding:5px 11px;font-size:12px}
+.rd-empty{max-width:420px;text-align:center;padding:30px;border:2px dashed rgba(255,255,255,.22);border-radius:18px}
+.rd-empty h3{font:400 22px Georgia,serif;margin:0 0 8px;color:#f5efe3}
+.rd-empty p{color:#a9a294;margin:0 0 18px}
+#reader.drag #rdStage{outline:2px dashed #f3ecdc;outline-offset:-14px}
+@media(max-width:760px){#rdShelf{position:absolute;right:0;top:0;bottom:0;z-index:8;background:rgba(24,21,18,.97)}.rd-top{flex-wrap:wrap}.rd-top .rd-title{order:5;flex-basis:100%}.rd-nav{width:40px}}
 </style>
 </head>
 <body>
@@ -390,6 +445,27 @@ tbody tr:hover{background:#faf8f3}
 <button class="fab" id="fab" title="Add media" aria-label="Add media">+</button>
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<section id="reader" hidden aria-label="PDF reader">
+  <div class="rd-top">
+    <button class="rd-btn" id="rdClose">✕ Close</button>
+    <div class="rd-title" id="rdTitle">Reading room</div>
+    <div class="seg" id="rdMode"><button data-m="1">1 page</button><button data-m="2">2 pages</button></div>
+    <button class="rd-btn" id="rdLayout">Side by side</button>
+    <button class="rd-btn" id="rdShelfBtn">My PDFs</button>
+    <button class="rd-btn primary" id="rdUp">Upload PDF</button>
+    <input type="file" id="rdFile" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <div class="rd-main">
+    <div id="rdStage">
+      <button class="rd-nav p" id="rdPrev" aria-label="Previous page">‹</button>
+      <div id="rdBook"></div>
+      <button class="rd-nav n" id="rdNext" aria-label="Next page">›</button>
+    </div>
+    <aside id="rdShelf" hidden></aside>
+  </div>
+  <div class="rd-bottom"><span id="rdPos"></span><input type="range" id="rdRange" min="1" max="1" value="1" aria-label="Go to page"></div>
+</section>
 
 <section class="panel" id="library" hidden>
   <div class="panel-in">
@@ -539,7 +615,7 @@ function openForm(item) {
   if (!d.color) d.color = PAL[d.type][0];
 
   const sh = openSheet(`
-    <h2>${editing ? 'Edit' : 'Add to'} ${d.type === 'book' ? 'books' : 'films'}</h2>
+    <h2>${editing ? 'Edit' : 'Add to shelf'}</h2>
     <div class="seg" data-k="type"><button data-v="book">Book</button><button data-v="film">Film</button></div>
     <label class="field"><span>Title</span><input id="fTitle" value="${esc(d.title)}" placeholder="Title"></label>
     <div class="grid2">
@@ -553,7 +629,7 @@ function openForm(item) {
     <div class="field"><span>Rating</span><div class="stars" id="fStars"></div></div>
     <label class="field"><span>Notes</span><textarea id="fNotes" rows="3">${esc(d.notes)}</textarea></label>
     <div class="field"><span>Pattern</span><div class="pats" id="fStyles"></div></div>
-    <div class="field"><span>Book colour</span><div class="swatches" id="fColors"></div><label class="cust">Custom <input type="color" id="fCC"></label></div>
+    <div class="field"><span id="fColL">Book colour</span><div class="swatches" id="fColors"></div><label class="cust">Custom <input type="color" id="fCC"></label></div>
     <div class="field"><span>Text colour</span><div class="swatches" id="fTexts"></div><label class="cust">Custom <input type="color" id="fTC"></label></div>
     <div class="preview" id="fPrev"></div>
     <div class="actions">
@@ -577,6 +653,7 @@ function openForm(item) {
   function paint() {
     const cfg = L[d.type];
     q('#fCL').textContent = cfg.c;
+    q('#fColL').textContent = d.type === 'book' ? 'Book colour' : 'Cassette colour';
     q('#fLL').textContent = cfg.l;
     $$('[data-k="type"] button', sh).forEach(b => b.classList.toggle('on', b.dataset.v === d.type));
     $$('[data-k="status"] button', sh).forEach(b => {
@@ -761,12 +838,12 @@ $('#pMinus').onclick = e => { e.stopPropagation(); pomoAdj(-5); };
 $('#pPlus').onclick = e => { e.stopPropagation(); pomoAdj(5); };
 $('#pMinus').ondblclick = $('#pPlus').ondblclick = e => e.stopPropagation();
 // click FOCUS: the desk comes to the middle of the screen, bigger
-function toggleFocus(on) { document.body.classList.toggle('focus', on); fitDesk(); setTimeout(rainSetup, 30); setTimeout(rainSetup, 650); }
+function toggleFocus(on) { if (on) fitDesk(); document.body.classList.toggle('focus', on); fitDesk(); setTimeout(rainSetup, 30); setTimeout(rainSetup, 650); }
 $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body.classList.contains('focus')); };
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
 // ---------- focus time: how long the timer has been running, kept per day ----------
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.4.0';
 let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
 const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function focusAdd(sec) {
@@ -1038,7 +1115,8 @@ function renderLibrary() {
     <div class="stat"><b>${monthCount}</b><span>finished this month</span></div>
     <div class="stat"><b>${done.length}</b><span>finished total</span></div>
     <div class="stat"><b>${items.length - done.length}</b><span>in progress</span></div>
-    <div class="stat"><b>${avg}</b><span>average rating</span></div>`;
+    <div class="stat"><b>${avg}</b><span>average rating</span></div>
+    <div class="stat"><b>${pagesReadTotal()}</b><span>pages read (PDF reader)</span></div>`;
   const rows = items
     .filter(i => (libFilter.type === 'all' || i.type === libFilter.type)
       && (libFilter.status === 'all' || i.status === libFilter.status)
@@ -1229,7 +1307,9 @@ function reportPNG(cb) {
   const svg = buildReport($('#repMonth').value || todayISO().slice(0, 7));
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement('canvas'); c.width = 2160; c.height = 1800;
+    // keep the picture's own proportions (double size), so the month circle stays round
+    const sw = +(svg.match(/<svg[^>]*\swidth='(\d+)/) || [])[1] || 1080, sh = +(svg.match(/<svg[^>]*\sheight='(\d+)/) || [])[1] || 730;
+    const c = document.createElement('canvas'); c.width = sw * 2; c.height = sh * 2;
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     c.toBlob(b => cb(b, svg), 'image/png');
   };
@@ -1305,22 +1385,27 @@ $('#repCopySvg').onclick = async () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); $('#library').hidden = true; toggleFocus(false); }
 });
+let winBox = null;
 function fitDesk() {
   let s;
   if (window.innerWidth < 1120) s = Math.min(1, (window.innerWidth - 40) / 440);
   else s = Math.max(0.5, Math.min(1, (window.innerHeight - 96 - 24 - 150) / 230));
-  document.documentElement.style.setProperty('--ds', s.toFixed(3));
-  const vw = window.innerWidth, vh = window.innerHeight, gap = 14;
-  const fz = Math.max(0.8, Math.min(vw * 0.8 / 440, vh * 0.46 / 230, 2.2));
-  const fw = 440 * fz;
-  const fh = Math.max(140, Math.min(vh * 0.92 - gap - 230 * fz, fw * 0.8));
-  const top0 = Math.max(8, (vh - (fh + gap + 230 * fz)) / 2);
   const rs = document.documentElement.style;
-  rs.setProperty('--fz', fz.toFixed(3));
+  rs.setProperty('--ds', s.toFixed(3));
+  // focus mode keeps the normal size of the window and the desk, they only move to the middle
+  if (!document.body.classList.contains('focus')) {
+    const r = $('.window').getBoundingClientRect();
+    if (r.width > 40 && r.height > 40) winBox = { w: r.width, h: r.height };
+  }
+  const vh = window.innerHeight, gap = 14;
+  const fw = winBox ? winBox.w : 440 * s;
+  const fh = winBox ? Math.min(winBox.h, vh - gap - 230 * s - 16) : 200;
+  const top0 = Math.max(8, (vh - (fh + gap + 230 * s)) / 2);
+  rs.setProperty('--fz', s.toFixed(3));
   rs.setProperty('--fw', fw.toFixed(1) + 'px');
   rs.setProperty('--fh', fh.toFixed(1) + 'px');
   rs.setProperty('--wt', top0.toFixed(1) + 'px');
-  rs.setProperty('--dy', ((top0 + fh + gap + 115 * fz) / vh * 100).toFixed(2) + '%');
+  rs.setProperty('--dy', ((top0 + fh + gap + 115 * s) / vh * 100).toFixed(2) + '%');
 }
 window.addEventListener('resize', () => { fitDesk(); render(); rainSetup(); });
 
@@ -2100,6 +2185,7 @@ function wipeData() {
   synced.items = new Map(); synced.music = new Map(); synced.journal = new Map(); synced.playlists = new Map(); synced.prefs = '';
   try { stopYT(); } catch (e) {}
   closeSheet(); $('#library').hidden = true;
+  try { rdReset(); } catch (e) {}
   render();
 }
 
@@ -2171,7 +2257,11 @@ async function setPassphrase(pass) {
   try {
     const check = await encText('quiet-hours-check');
     await sbFetch('/rest/v1/profiles?user_id=eq.' + sess.user.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { enc_salt: salt, enc_check: check } });
-  } catch (e) { cryptoKey = oldKey; throw e; }
+  } catch (e) {
+    cryptoKey = oldKey;
+    if (/enc_check|enc_salt|schema cache/.test(e.message || '')) throw new Error('Encryption is not set up in the database yet. In Supabase, run quiet-hours-supabase-encryption.sql in the SQL Editor, then reload this page and try again.');
+    throw e;
+  }
   encOn = true;
   synced.items = new Map(); synced.journal = new Map(); // send everything again, now scrambled
   await syncNow();
@@ -2446,6 +2536,358 @@ function showGate(mode, note) {
   if (!dis) { $('#gGo', g).onclick = go; $('#gPass', g).onkeydown = e => { if (e.key === 'Enter') go(); }; }
   setTimeout(() => { const f = $('#gEmail', g); if (f && !up) f.focus(); }, 50);
 }
+
+// ---------- PDF reader (flipbook). PDFs stay in this browser (IndexedDB), only page counts are kept in localStorage ----------
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const RD = { doc: null, id: null, n: 0, ar: 0.707, mode: '2', page: 1, busy: false, cache: new Map(), H: 0, pw: 0, markT: null, list: [], opening: 0 };
+const rdUser = () => (sess && sess.user && sess.user.id) || 'local';
+const rdKey = () => 'quiet-hours:reader:' + rdUser();
+function rdMeta() {
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem(rdKey())); } catch (e) {}
+  m = m || {}; m.books = m.books || {}; m.archived = m.archived || 0; m.cur = m.cur || null;
+  return m;
+}
+function rdSave(m) { try { localStorage.setItem(rdKey(), JSON.stringify(m)); } catch (e) {} }
+// total of distinct pages seen (kept even after a PDF is removed)
+function pagesReadTotal() {
+  const m = rdMeta();
+  return m.archived + Object.values(m.books).reduce((a, b) => a + ((b && b.read) ? b.read.length : 0), 0);
+}
+function rdDB() {
+  return new Promise((ok, bad) => {
+    if (!window.indexedDB) return bad(new Error('This browser cannot store PDFs.'));
+    const r = indexedDB.open('quiet-hours-reader-' + rdUser(), 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'id' }); r.result.createObjectStore('files', { keyPath: 'id' }); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => bad(r.error || new Error('Could not open storage.'));
+  });
+}
+async function idb(store, op, arg) {
+  const db = await rdDB();
+  try {
+    return await new Promise((ok, bad) => {
+      const t = db.transaction(store, op === 'get' || op === 'all' ? 'readonly' : 'readwrite');
+      const st = t.objectStore(store);
+      const r = op === 'put' ? st.put(arg) : op === 'get' ? st.get(arg) : op === 'delete' ? st.delete(arg) : st.getAll();
+      t.oncomplete = () => ok(r.result);
+      t.onerror = t.onabort = () => bad(t.error || new Error('Storage error.'));
+    });
+  } finally { db.close(); }
+}
+let pdfLibP = null;
+function loadPdfJs() {
+  if (pdfLibP) return pdfLibP;
+  pdfLibP = (async () => {
+    if (!window.pdfjsLib) {
+      await new Promise((ok, bad) => {
+        const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+        s.onload = ok; s.onerror = () => bad(new Error('Could not load the PDF engine. Check your internet connection and try again.'));
+        document.head.appendChild(s);
+      });
+    }
+    try {
+      const code = await (await fetch(PDFJS + 'pdf.worker.min.js')).text();
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    } catch (e) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
+    return window.pdfjsLib;
+  })();
+  pdfLibP.catch(() => { pdfLibP = null; });
+  return pdfLibP;
+}
+const rdOpen = () => !$('#reader').hidden;
+let rdLay = 'full';
+try { rdLay = localStorage.getItem('quiet-hours:rdlayout') === 'side' ? 'side' : 'full'; } catch (e) {}
+// full: the whole screen over a blurred room. side: only the shelf side, the desk and window stay visible beside it
+function rdPlace() {
+  const r = $('#reader'), can = window.innerWidth >= 1000, side = rdLay === 'side' && can;
+  r.classList.toggle('side', side);
+  if (side) {
+    const w = $('.window').getBoundingClientRect(), d = $('.desk').getBoundingClientRect();
+    r.style.setProperty('--rdr', Math.max(0, window.innerWidth - Math.min(w.left, d.left) + 14) + 'px');
+  }
+  $('#rdLayout').hidden = !can;
+  $('#rdLayout').textContent = side ? 'Full screen' : 'Side by side';
+}
+const rdSpreads = () => Math.floor(RD.n / 2) + 1;
+const rdSpreadOf = p => (p <= 1 ? 0 : Math.floor(p / 2));
+const rdFirstOf = s => (s === 0 ? 1 : 2 * s);
+function rdNorm(p) { p = Math.max(1, Math.min(RD.n || 1, Math.round(p) || 1)); return RD.mode === '2' ? rdFirstOf(rdSpreadOf(p)) : p; }
+// the pages shown for a first-page number: { L, R } (null = blank)
+function rdShown(p) {
+  if (RD.mode === '1') return { L: null, R: p };
+  const s = rdSpreadOf(p);
+  if (s === 0) return { L: null, R: 1 };
+  return { L: 2 * s, R: 2 * s + 1 <= RD.n ? 2 * s + 1 : null };
+}
+function rdTarget(dir) {
+  if (RD.mode === '1') { const t = RD.page + dir; return t >= 1 && t <= RD.n ? t : null; }
+  const s = rdSpreadOf(RD.page) + dir;
+  return s >= 0 && s < rdSpreads() ? rdFirstOf(s) : null;
+}
+function rdLayout() {
+  const st = $('#rdStage'), cols = RD.mode === '2' ? 2 : 1;
+  const W = Math.max(120, st.clientWidth - 150), Hm = Math.max(120, st.clientHeight - 24);
+  let H = Hm; if (H * RD.ar * cols > W) H = W / (RD.ar * cols);
+  RD.H = Math.floor(H); RD.pw = Math.floor(H * RD.ar);
+}
+async function rdUrl(num) {
+  const key = RD.id + ':' + num + '@' + RD.H;
+  const hit = RD.cache.get(key);
+  if (hit) { RD.cache.delete(key); RD.cache.set(key, hit); return hit.url; }
+  const doc = RD.doc;
+  const page = await doc.getPage(num);
+  const base = page.getViewport({ scale: 1 });
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vp = page.getViewport({ scale: RD.H * dpr / base.height });
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: cx, viewport: vp }).promise;
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+  const url = URL.createObjectURL(blob);
+  if (doc !== RD.doc) { URL.revokeObjectURL(url); return url; }
+  RD.cache.set(key, { url });
+  while (RD.cache.size > 16) { const k = RD.cache.keys().next().value; URL.revokeObjectURL(RD.cache.get(k).url); RD.cache.delete(k); }
+  return url;
+}
+function rdClearCache() { RD.cache.forEach(v => URL.revokeObjectURL(v.url)); RD.cache.clear(); }
+const imgTag = u => u ? `<img src="${u}" alt="" draggable="false">` : '';
+function slotHTML(cls, left, url) {
+  return `<div class="rd-slot ${cls} ${url ? '' : 'empty'}" style="left:${left}px;width:${RD.pw}px;height:${RD.H}px">${imgTag(url)}</div>`;
+}
+async function rdUrls(nums) { return Promise.all(nums.map(n => (n ? rdUrl(n) : Promise.resolve(null)))); }
+function rdBookBox() {
+  const b = $('#rdBook'), cols = RD.mode === '2' ? 2 : 1;
+  b.style.width = cols * RD.pw + 'px'; b.style.height = RD.H + 'px';
+  return b;
+}
+async function rdRender() {
+  if (!RD.doc) return;
+  rdLayout();
+  const sh = rdShown(RD.page), b = rdBookBox();
+  const [ul, ur] = await rdUrls([sh.L, sh.R]);
+  if (!RD.doc) return;
+  b.innerHTML = RD.mode === '2' ? slotHTML('l', 0, ul) + slotHTML('r', RD.pw, ur) : slotHTML('r', 0, ur);
+  rdChrome();
+  rdAfterShow();
+}
+function rdChrome() {
+  const sh = rdShown(RD.page), last = sh.R || sh.L || RD.page;
+  const label = RD.mode === '2' && sh.L && sh.R ? `Pages ${sh.L}–${sh.R} of ${RD.n}` : `Page ${last} of ${RD.n}`;
+  $('#rdPos').textContent = label;
+  const r = $('#rdRange'); r.max = RD.n; r.value = RD.page;
+  $('#rdPrev').disabled = rdTarget(-1) == null; $('#rdNext').disabled = rdTarget(1) == null;
+  $$('#rdMode button').forEach(x => x.classList.toggle('on', x.dataset.m === RD.mode));
+}
+function rdAfterShow() {
+  // keep the place, count the pages as read after a short moment on them
+  const m = rdMeta();
+  if (RD.id) { m.books[RD.id] = m.books[RD.id] || { read: [] }; m.books[RD.id].page = RD.page; m.books[RD.id].n = RD.n; rdSave(m); }
+  clearTimeout(RD.markT);
+  const id = RD.id, sh = rdShown(RD.page);
+  RD.markT = setTimeout(() => {
+    if (id !== RD.id) return;
+    const mm = rdMeta(), bk = mm.books[id] = mm.books[id] || { read: [] };
+    const have = new Set(bk.read || []);
+    [sh.L, sh.R].forEach(p => { if (p) have.add(p); });
+    if (have.size !== (bk.read || []).length) { bk.read = [...have].sort((a, b) => a - b); rdSave(mm); renderLibraryIfOpen(); }
+  }, 2500);
+  // warm up the neighbours
+  [rdTarget(1), rdTarget(-1)].forEach(t => { if (t) { const s = rdShown(t); rdUrls([s.L, s.R]).catch(() => {}); } });
+}
+async function rdFlip(dir) {
+  if (RD.busy || !RD.doc) return;
+  const to = rdTarget(dir); if (to == null) return;
+  RD.busy = true;
+  try {
+    const from = rdShown(RD.page), nx = rdShown(to), b = rdBookBox(), pw = RD.pw;
+    let html, leaf, startT, endT, fade = false;
+    if (RD.mode === '2') {
+      const [fL, fR, tL, tR] = await rdUrls([from.L, from.R, nx.L, nx.R]);
+      if (dir > 0) { html = slotHTML('l', 0, fL) + slotHTML('r', pw, tR); leaf = [fR, tL]; startT = 0; endT = -180; }
+      else { html = slotHTML('l', 0, tL) + slotHTML('r', pw, fR); leaf = [tR, fL]; startT = -180; endT = 0; }
+      b.innerHTML = html + `<div class="rd-leaf" style="left:${pw}px;width:${pw}px;height:${RD.H}px;transform:rotateY(${startT}deg)"><div class="rd-face f">${imgTag(leaf[0])}</div><div class="rd-face b">${imgTag(leaf[1])}</div></div>`;
+    } else {
+      const [fR, tR] = await rdUrls([from.R, nx.R]);
+      fade = true;
+      if (dir > 0) { html = slotHTML('r', 0, tR); leaf = fR; startT = 0; endT = -100; }
+      else { html = slotHTML('r', 0, fR); leaf = tR; startT = -100; endT = 0; }
+      b.innerHTML = html + `<div class="rd-leaf" style="left:0;width:${pw}px;height:${RD.H}px;transform:rotateY(${startT}deg);opacity:${dir > 0 ? 1 : 0}"><div class="rd-face f">${imgTag(leaf)}</div></div>`;
+    }
+    const lf = b.querySelector('.rd-leaf');
+    void lf.offsetWidth;
+    lf.style.transform = `rotateY(${endT}deg)`;
+    if (fade) lf.style.opacity = dir > 0 ? 0 : 1;
+    await new Promise(r => setTimeout(r, 840));
+    RD.page = to;
+  } catch (e) { toast('Could not turn the page. ' + (e.message || ''), 4000); }
+  RD.busy = false;
+  await rdRender();
+}
+function rdJump(p) { if (!RD.doc || RD.busy) return; RD.page = rdNorm(p); rdRender(); }
+function rdSetMode(m) {
+  if (m === RD.mode) return;
+  RD.mode = m; try { localStorage.setItem('quiet-hours:rdmode', m); } catch (e) {}
+  if (RD.doc && !RD.busy) { RD.page = rdNorm(RD.page); rdRender(); } else rdChrome();
+}
+function rdPlaceholder(html) { $('#rdBook').innerHTML = ''; $('#rdBook').style.width = 'auto'; $('#rdBook').style.height = 'auto'; $('#rdBook').innerHTML = html; }
+function rdEmptyHTML(msg) {
+  return `<div class="rd-empty"><h3>${msg || 'Your reading room'}</h3><p>Upload a PDF to read it here as a flip book. It stays on this device.</p><button class="rd-btn primary" id="rdPick">Choose a PDF</button></div>`;
+}
+function rdShowEmpty(msg) {
+  RD.doc = null; RD.id = null; RD.n = 0; rdClearCache();
+  $('#rdTitle').textContent = 'Reading room';
+  rdPlaceholder(rdEmptyHTML(msg));
+  const pk = $('#rdPick'); if (pk) pk.onclick = () => $('#rdFile').click();
+  $('#rdPos').textContent = ''; $('#rdRange').max = 1; $('#rdRange').value = 1;
+  $('#rdPrev').disabled = $('#rdNext').disabled = true;
+}
+async function rdOpenBook(id) {
+  const token = ++RD.opening;
+  rdPlaceholder('<div class="muted" style="color:#a9a294">Opening…</div>');
+  try {
+    const meta = RD.list.find(x => x.id === id);
+    const rec = await idb('files', 'get', id);
+    if (!rec || !meta) throw new Error('That PDF is not on this device any more.');
+    const lib = await loadPdfJs();
+    const buf = await rec.blob.arrayBuffer();
+    const doc = await lib.getDocument({ data: buf }).promise;
+    if (token !== RD.opening) { doc.destroy && doc.destroy(); return; }
+    if (RD.doc && RD.doc.destroy) { try { RD.doc.destroy(); } catch (e) {} }
+    rdClearCache();
+    const first = await doc.getPage(1), vp = first.getViewport({ scale: 1 });
+    RD.doc = doc; RD.id = id; RD.n = doc.numPages; RD.ar = vp.width / vp.height;
+    const m = rdMeta(); m.cur = id; const bk = m.books[id] = m.books[id] || { read: [] }; rdSave(m);
+    RD.page = rdNorm(bk.page || 1);
+    $('#rdTitle').textContent = meta.name;
+    rdPaintShelf();
+    await rdRender();
+  } catch (e) {
+    if (token !== RD.opening) return;
+    rdShowEmpty('Could not open this PDF');
+    toast(e.message || 'Could not open this PDF.', 5000);
+  }
+}
+async function rdThumb(doc) {
+  try {
+    const p = await doc.getPage(1), b = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: 124 / b.height });
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    await p.render({ canvasContext: cx, viewport: vp }).promise;
+    return cv.toDataURL('image/jpeg', 0.7);
+  } catch (e) { return ''; }
+}
+async function rdAdd(files) {
+  const pdfs = [...files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!pdfs.length) { toast('Please choose a PDF file.', 3000); return; }
+  let firstId = null;
+  for (const f of pdfs) {
+    try {
+      toast('Adding ' + f.name + '…', 60000);
+      const lib = await loadPdfJs();
+      const doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise;
+      const id = uid(), thumb = await rdThumb(doc);
+      const meta = { id, name: f.name.replace(/\.pdf$/i, ''), pages: doc.numPages, size: f.size, added: Date.now(), thumb };
+      await idb('files', 'put', { id, blob: f });
+      await idb('meta', 'put', meta);
+      try { doc.destroy(); } catch (e) {}
+      RD.list.push(meta); if (!firstId) firstId = id;
+    } catch (e) {
+      toast(/quota/i.test(e.message || e.name || '') ? 'Not enough room in this browser to keep that PDF.' : (e.message && !/Invalid PDF/i.test(e.message) ? e.message : 'Could not read ' + f.name + '. Is it a valid PDF?'), 5000);
+    }
+  }
+  $('#toast').hidden = true;
+  if (firstId) { rdPaintShelf(); await rdOpenBook(firstId); }
+}
+function rdPaintShelf() {
+  const sh = $('#rdShelf'), m = rdMeta();
+  const card = (b, now) => {
+    const bk = m.books[b.id] || {}, read = (bk.read || []).length;
+    return `<div class="rd-card ${now ? 'now' : ''}" data-id="${b.id}">
+      <div class="th" style="${b.thumb ? `background-image:url(${b.thumb})` : ''}"></div>
+      <div class="tx"><b>${esc(b.name)}</b><small>${b.pages} pages · ${read} read${bk.page > 1 ? ' · at page ' + bk.page : ''}</small>
+      <div class="ac">${now ? '' : '<button class="rd-btn" data-act="read">Read</button>'}<button class="rd-btn danger" data-act="del">Delete</button></div></div></div>`;
+  };
+  const cur = RD.list.find(b => b.id === RD.id), rest = RD.list.filter(b => b.id !== RD.id).sort((a, b) => b.added - a.added);
+  sh.innerHTML = `<h4>Now reading</h4>${cur ? card(cur, true) : '<p class="muted" style="color:#a9a294">Nothing open. Pick one below or upload a PDF.</p>'}
+    <h4 style="margin-top:18px">Saved PDFs</h4>${rest.length ? rest.map(b => card(b, false)).join('') : '<p class="muted" style="color:#a9a294">No other PDFs yet.</p>'}
+    <p class="muted" style="color:#7d776b;margin-top:14px">PDFs are kept on this device only, they are not uploaded anywhere.</p>`;
+}
+async function rdDelete(id, btn) {
+  if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Sure? Click again'; return; }
+  try {
+    const m = rdMeta(), bk = m.books[id];
+    if (bk && bk.read) m.archived += bk.read.length;     // pages already read still count
+    delete m.books[id]; if (m.cur === id) m.cur = null; rdSave(m);
+    await idb('files', 'delete', id); await idb('meta', 'delete', id);
+    RD.list = RD.list.filter(b => b.id !== id);
+    if (RD.id === id) { rdShowEmpty('Pick another PDF'); }
+    rdPaintShelf(); renderLibraryIfOpen();
+  } catch (e) { toast('Could not delete that PDF.', 3000); }
+}
+async function openReader() {
+  $('#reader').hidden = false; rdPlace();
+  try { RD.mode = localStorage.getItem('quiet-hours:rdmode') || (window.innerWidth < 760 ? '1' : '2'); } catch (e) { RD.mode = '2'; }
+  $('#rdShelf').hidden = true;
+  $$('#rdMode button').forEach(x => x.classList.toggle('on', x.dataset.m === RD.mode));
+  try { RD.list = await idb('meta', 'all'); } catch (e) { RD.list = []; toast(e.message || 'Could not open storage.', 4000); }
+  const m = rdMeta();
+  if (RD.doc && RD.id && RD.list.some(b => b.id === RD.id)) { await rdRender(); rdPaintShelf(); return; }
+  const cur = RD.list.find(b => b.id === m.cur);
+  if (cur) { await rdOpenBook(cur.id); }
+  else { rdShowEmpty(); if (RD.list.length) { $('#rdShelf').hidden = false; } rdPaintShelf(); }
+}
+function closeReader() { $('#reader').hidden = true; clearTimeout(RD.markT); }
+function rdReset() {
+  closeReader(); RD.opening++; try { RD.doc && RD.doc.destroy(); } catch (e) {}
+  RD.doc = null; RD.id = null; RD.n = 0; RD.list = []; rdClearCache();
+}
+{
+  const ob = $('.openbook');
+  ob.removeAttribute('aria-hidden'); ob.setAttribute('role', 'button'); ob.setAttribute('tabindex', '0'); ob.title = 'Open the reading room (PDF books)';
+  ob.onclick = e => { e.stopPropagation(); openReader(); };
+  ob.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(); } };
+}
+$('#rdClose').onclick = closeReader;
+$('#rdShelfBtn').onclick = () => { const s = $('#rdShelf'); s.hidden = !s.hidden; if (!s.hidden) rdPaintShelf(); setTimeout(() => RD.doc && !RD.busy && rdRender(), 30); };
+$('#rdUp').onclick = () => $('#rdFile').click();
+$('#rdFile').onchange = e => { const f = e.target.files; if (f && f.length) rdAdd(f); e.target.value = ''; };
+$('#rdPrev').onclick = () => rdFlip(-1);
+$('#rdNext').onclick = () => rdFlip(1);
+$('#rdMode').onclick = e => { const b = e.target.closest('button'); if (b) rdSetMode(b.dataset.m); };
+$('#rdRange').onchange = e => rdJump(+e.target.value);
+$('#rdRange').oninput = e => { const p = +e.target.value; $('#rdPos').textContent = 'Go to page ' + p; };
+$('#rdShelf').onclick = e => {
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const id = btn.closest('.rd-card').dataset.id;
+  if (btn.dataset.act === 'read') rdOpenBook(id); else rdDelete(id, btn);
+};
+$('#rdStage').addEventListener('click', e => {
+  if (!RD.doc || e.target.closest('.rd-nav')) return;
+  const r = $('#rdBook').getBoundingClientRect();
+  if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) rdFlip(e.clientX < r.left + r.width / 2 && RD.mode === '2' ? -1 : (RD.mode === '1' && e.clientX < r.left + r.width * 0.3 ? -1 : 1));
+});
+{
+  let sx = null;
+  $('#rdStage').addEventListener('pointerdown', e => { sx = e.clientX; });
+  $('#rdStage').addEventListener('pointerup', e => { if (sx != null && Math.abs(e.clientX - sx) > 60) { e.preventDefault(); rdFlip(e.clientX < sx ? 1 : -1); } sx = null; });
+}
+document.addEventListener('keydown', e => {
+  if (!rdOpen()) return;
+  if (e.key === 'Escape') { closeReader(); return; }
+  if (/INPUT|TEXTAREA/.test((e.target.tagName || '')) && e.target.type !== 'range') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); rdFlip(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); rdFlip(-1); }
+  else if (e.key === 'Home') rdJump(1);
+  else if (e.key === 'End') rdJump(RD.n);
+});
+window.addEventListener('resize', () => { if (rdOpen()) { rdPlace(); if (RD.doc && !RD.busy) rdRender(); } });
+$('#rdLayout').onclick = () => {
+  rdLay = rdLay === 'side' ? 'full' : 'side'; try { localStorage.setItem('quiet-hours:rdlayout', rdLay); } catch (e) {}
+  rdPlace(); if (RD.doc && !RD.busy) rdRender();
+};
+['dragover', 'dragenter'].forEach(t => $('#reader').addEventListener(t, e => { e.preventDefault(); $('#reader').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(t => $('#reader').addEventListener(t, e => { e.preventDefault(); $('#reader').classList.remove('drag'); if (t === 'drop' && e.dataTransfer && e.dataTransfer.files.length) rdAdd(e.dataTransfer.files); }));
 
 // ---------- start ----------
 loadAll();
