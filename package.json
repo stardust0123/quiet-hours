@@ -1,6 +1,6 @@
 {
   "name": "quiet-hours",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "description": "Quiet Hours: a personal media journal (static front end + Supabase back end)",
   "scripts": {

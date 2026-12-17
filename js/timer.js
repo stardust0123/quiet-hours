@@ -45,7 +45,7 @@ $('.timer-tag').onclick = e => { e.stopPropagation(); toggleFocus(!document.body
 $('.timer-tag').ondblclick = e => e.stopPropagation();
 $('#focusBack').onclick = () => toggleFocus(false);
 // ---------- focus time: how long the timer has been running, kept per day ----------
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.4.2';
 let focus = {}, focusOk = true, pomoLast = 0, focusT = null, prefsFailUntil = 0;
 const isoOf = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 function focusAdd(sec) {
