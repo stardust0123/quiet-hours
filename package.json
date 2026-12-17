@@ -1,0 +1,13 @@
+{
+  "name": "quiet-hours",
+  "version": "1.4.1",
+  "private": true,
+  "description": "Quiet Hours: a personal media journal (static front end + Supabase back end)",
+  "scripts": {
+    "dev": "serve . -l 3000",
+    "start": "serve . -l 3000"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}
