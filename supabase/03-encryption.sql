@@ -7,3 +7,6 @@ alter table public.profiles
 
 -- Notes (items.notes) and journal text (journal_entries.body) then hold scrambled text that
 -- starts with "enc1:". No other change is needed: the passphrase and the key never leave the browser.
+
+-- Make the API notice the new columns right away
+notify pgrst, 'reload schema';

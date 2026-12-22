@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.2
+- Rain sounds (Light rain, Heavy rain) rebuilt: soft pink noise plus many tiny random drops, different in each ear, with a slow swell. The old sound was plain white noise, which sounds like TV static.
+
+## v1.4.1
+- Project layout: index.html split into css/ and js/ files, SQL moved to supabase/, added package.json (npm run dev) and netlify.toml. No change in behaviour.
+
 ## v1.4.0
 - Reader: full screen is now a blurred glass over the room (rain and window still visible). New "Side by side" layout covers only the shelf side so the window and desk stay beside the book. Choice is remembered.
 
